@@ -260,7 +260,6 @@ export component AppWindow inherits Window {
     callback window-close();
     callback window-minimize();
     callback window-maximize();
-    callback window-drag();
     callback mini-toggled();
 
     callback tab-changed(int);
@@ -439,47 +438,44 @@ export component AppWindow inherits Window {
         y: 1px;
         width: parent.width - 2px;
         height: 30px;
-        TouchArea {
-            pointer-event(event) => {
-                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
-                    root.window-drag();
-                }
+        WindowMoveArea {
+            TouchArea {
+                double-clicked => { root.window-maximize(); }
             }
-            double-clicked => { root.window-maximize(); }
-        }
-        if !root.mini: Text {
-            y: 4px;
-            width: parent.width;
-            text: root.caption;
-            color: Theme.text;
-            font-size: 15.4px;
-            horizontal-alignment: center;
-            overflow: elide;
-        }
-        // What Steam and the desktop are doing, small at the top left, as the
-        // original's workshop status: it goes after five seconds.
-        if !root.mini: HorizontalLayout {
-            x: 18px;
-            y: 3px;
-            height: 13px;
-            spacing: 4px;
-            opacity: status-ta.has-hover ? 1 : root.status-shown ? 0.7 : 0;
-            animate opacity { duration: 200ms; easing: ease; }
-            Rectangle {
-                width: 10px;
-                Icon {
-                    y: (parent.height - self.height) / 2;
-                    glyph: Icons.steam;
-                    size: 9.8px;
-                    tint: root.status-error ? Theme.danger : Theme.text;
-                }
+            if !root.mini: Text {
+                y: 4px;
+                width: parent.width;
+                text: root.caption;
+                color: Theme.text;
+                font-size: 15.4px;
+                horizontal-alignment: center;
+                overflow: elide;
             }
-            Text {
-                text: root.status;
-                color: root.status-error ? Theme.danger : Theme.text;
-                font-size: 9.8px;
-                vertical-alignment: center;
-                status-ta := TouchArea { }
+            // What Steam and the desktop are doing, small at the top left, as the
+            // original's workshop status: it goes after five seconds.
+            if !root.mini: HorizontalLayout {
+                x: 18px;
+                y: 3px;
+                height: 13px;
+                spacing: 4px;
+                opacity: status-ta.has-hover ? 1 : root.status-shown ? 0.7 : 0;
+                animate opacity { duration: 200ms; easing: ease; }
+                Rectangle {
+                    width: 10px;
+                    Icon {
+                        y: (parent.height - self.height) / 2;
+                        glyph: Icons.steam;
+                        size: 9.8px;
+                        tint: root.status-error ? Theme.danger : Theme.text;
+                    }
+                }
+                Text {
+                    text: root.status;
+                    color: root.status-error ? Theme.danger : Theme.text;
+                    font-size: 9.8px;
+                    vertical-alignment: center;
+                    status-ta := TouchArea { }
+                }
             }
         }
         status-timer := Timer {
